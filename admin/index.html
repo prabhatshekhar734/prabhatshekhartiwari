@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Blog Admin</title>
+<html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Blog Admin</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#f2f3f5;color:#1f2430}
 header{background:#171a24;color:#fff;padding:10px 16px;display:flex;justify-content:space-between}header a{color:#7fe9ff}
@@ -81,7 +81,7 @@ function preview(){
 }
 async function save(draft){
   const v=id=>$(id).value.trim();
-  if(!v('title'))return alert('Title likho');
+  if(!v('title'))return alert('Please enter a title');
   try{
     await tinymce.get('body').uploadImages();
     const data={format:'html',draft,date:current.date||new Date().toISOString(),thumbnail:current.thumbnail||''};
@@ -92,7 +92,7 @@ async function save(draft){
     const skip=draft&&(!current.path||current.draft)?' [skip netlify]':'';
     const r=await api(path,'PUT',{message:'Blog: '+data.title+skip,content:b64(new TextEncoder().encode(text)),sha:current.sha});
     Object.assign(current,data,{path,sha:r.content.sha});
-    alert(draft?'Draft saved':'Published. 1-2 minute mein live hoga.');list();
+    alert(draft?'Draft saved':'Published. It will be live in 1-2 minutes.');list();
   }catch(e){fail(e)}
 }
 async function messages(){
@@ -100,18 +100,18 @@ async function messages(){
   tinymce.remove();main.innerHTML='Loading…';
   try{
     const r=await fetch('/api/messages',{headers:{Authorization:'Bearer '+token}});
-    if(!r.ok)throw new Error('Messages load nahi hue ('+r.status+')');
+    if(!r.ok)throw new Error('Could not load messages ('+r.status+')');
     const items=await r.json();
-    main.innerHTML='<h2>Messages ('+items.length+')</h2><table><tr><th>Date</th><th>Name</th><th>Email</th><th>Message</th><th></th></tr>'+items.map(m=>`<tr><td>${esc(new Date(m.date).toLocaleString('en-IN'))}</td><td>${esc(m.name)}</td><td><a href="mailto:${esc(m.email)}">${esc(m.email)}</a></td><td>${esc(m.message)}</td><td><button class="btn alt" data-id="${esc(m.id)}">Delete</button></td></tr>`).join('')+'</table>';
+    main.innerHTML='<h2>Messages ('+items.length+')</h2><table><tr><th>Date</th><th>Name</th><th>Email</th><th>Message</th><th></th></tr>'+items.map(m=>`<tr><td>${esc(new Date(m.date).toLocaleString('en-US'))}</td><td>${esc(m.name)}</td><td><a href="mailto:${esc(m.email)}">${esc(m.email)}</a></td><td>${esc(m.message)}</td><td><button class="btn alt" data-id="${esc(m.id)}">Delete</button></td></tr>`).join('')+'</table>';
     main.querySelectorAll('[data-id]').forEach(b=>b.onclick=async()=>{
-      if(!confirm('Message delete karna hai?'))return;
+      if(!confirm('Delete this message?'))return;
       const d=await fetch('/api/messages?id='+encodeURIComponent(b.dataset.id),{method:'DELETE',headers:{Authorization:'Bearer '+token}});
-      d.ok?messages():alert('Delete nahi hua');
+      d.ok?messages():alert('Could not delete the message');
     });
   }catch(e){fail(e)}
 }
 async function del(){
-  if(!confirm('Post delete karni hai?'))return;
+  if(!confirm('Delete this post?'))return;
   try{await api(current.path,'DELETE',{message:'Delete post',sha:current.sha});list()}catch(e){fail(e)}
 }
 if(token)list();

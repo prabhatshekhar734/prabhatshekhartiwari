@@ -46,16 +46,32 @@ article table{display:block;overflow-x:auto;border-collapse:collapse;max-width:1
 @media(max-width:860px){.cols{display:block}aside{position:static;max-height:none}}`;
 
 const page = (title, desc, path, body, image, extra = '') => `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 ${meta(title, desc, SITE + path, image)}${extra}
 ${asyncFont('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700&display=swap')}
 <style>${CSS}</style>
 </head><body><header class="top nav2"><a href="/">${NAME}</a><nav><a href="/">Home</a><a href="/blog/">Blog</a></nav></header>${body}<footer>© ${new Date().getFullYear()} ${NAME} · SEO &amp; AI Search Visibility Specialist</footer></body></html>`;
 
-const day = d => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+const day = d => d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
 const text = h => h.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 const mins = h => Math.max(1, Math.round(text(h).split(' ').length / 220));
+
+const popup = `<div id="pop" role="dialog" aria-label="Send a message" hidden style="position:fixed;right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));max-height:80vh;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:18px 20px;z-index:20">
+<button type="button" aria-label="Close" style="float:right;border:0;background:none;font-size:26px;line-height:1;cursor:pointer">×</button><h3 style="margin:0 0 12px">Send a message</h3>
+<form name="contact" method="POST" action="/blog/thanks/" data-netlify="true" netlify-honeypot="company"><input type="hidden" name="form-name" value="contact"><p hidden><input name="company"></p><input name="name" placeholder="Your name" aria-label="Your name" required><input type="email" name="email" placeholder="Your email" aria-label="Your email" required><textarea name="message" rows="3" placeholder="Your message" aria-label="Your message" required></textarea><button>Send Message</button></form></div>
+<script>
+(function () {
+  const pop = document.getElementById('pop');
+  let closed = false;
+  try { closed = !!sessionStorage.getItem('popClosed'); } catch (e) {}
+  function check() {
+    if (!closed && scrollY / (document.documentElement.scrollHeight - innerHeight) >= 0.4) { pop.hidden = false; removeEventListener('scroll', check); }
+  }
+  pop.querySelector('[aria-label="Close"]').onclick = () => { pop.hidden = true; closed = true; try { sessionStorage.setItem('popClosed', '1'); } catch (e) {} };
+  addEventListener('scroll', check, { passive: true });
+})();
+</script>`;
 
 for (const p of posts) {
   const path = `/blog/${p.slug}/`;
@@ -86,7 +102,8 @@ for (const p of posts) {
     `<div class="hh"><div class="two"><div><div class="meta"><a href="/">Home</a> / <a href="/blog/">Blogs</a></div><span class="pill">${esc(p.category)}</span><h1>${esc(p.title)}</h1><div class="meta">by <b>${NAME}</b> · ${day(p.date)} · ${p.mins} min read</div></div>
 <div class="shot">${p.thumbnail ? `<img src="${esc(p.thumbnail)}" alt="${esc(p.alt || p.title)}">` : ''}<div class="share"><a href="https://twitter.com/intent/tweet?url=${url}" aria-label="Share on X">X</a><a href="https://www.facebook.com/sharer.php?u=${url}" aria-label="Share on Facebook">f</a><a href="https://wa.me/?text=${url}" aria-label="Share on WhatsApp">WA</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${url}" aria-label="Share on LinkedIn">in</a></div></div></div></div>
 <div class="wrap cols"><aside>${list ? `<div class="box toc"><h3>Table of Contents</h3><ol>${list}</ol></div>` : ''}</aside><article>${html}</article></div>
-${more ? `<div class="wrap"><h2>Explore more blogs</h2><div class="grid">${more}</div></div>` : ''}`,
+${more ? `<div class="wrap"><h2>Explore more blogs</h2><div class="grid">${more}</div></div>` : ''}
+${popup}`,
     p.thumbnail, `<script type="application/ld+json">${ld}</script>`));
 }
 
@@ -95,7 +112,7 @@ const chips = ['All', ...new Set(posts.map(p => p.category).filter(Boolean))].ma
 write('dist/blog/index.html', page(`Blog | ${NAME}`, 'Articles on SEO, GEO and AEO.', '/blog/',
   `<div class="hero"><h1>SEO &amp; AI Search Insights</h1><input id="q" type="search" placeholder="Search articles" aria-label="Search articles"></div><div class="wrap"><div class="chips">${chips}</div><div class="grid">${tiles}</div></div>
 <script>let cat='All';const q=document.getElementById('q'),run=()=>document.querySelectorAll('.card').forEach(c=>c.hidden=!((cat==='All'||c.dataset.cat===cat)&&c.textContent.toLowerCase().includes(q.value.toLowerCase())));q.oninput=run;document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{cat=b.textContent;run()})</script>`));
-write('dist/blog/thanks/index.html', page('Thank you', 'Message received.', '/blog/thanks/', '<div class="hero"><h1>Thank you!</h1><p>Message mil gaya.</p><a href="/blog/">Back to blog</a></div>', '', '<meta name="robots" content="noindex">'));
+write('dist/blog/thanks/index.html', page('Thank you', 'Message received.', '/blog/thanks/', '<div class="hero"><h1>Thank you!</h1><p>Your message has been received.</p><a href="/blog/">Back to blog</a></div>', '', '<meta name="robots" content="noindex">'));
 
 const cards = posts.slice(0, 4).map(p => `<div class="blog-card"><div><div class="blog-date">${day(p.date)} · ${esc(p.category)}</div><h3 class="blog-card-title">${esc(p.title)}</h3><p class="blog-excerpt">${esc(p.excerpt)}</p></div><a href="/blog/${p.slug}/" class="blog-link">Read Article →</a></div>`).join('') || '<p>New articles coming soon.</p>';
 
@@ -125,6 +142,33 @@ const field = 'width:100%;margin-bottom:12px;padding:14px;background:var(--surfa
 const contactForm = `<form name="contact" method="POST" action="/blog/thanks/" data-netlify="true" netlify-honeypot="company" style="margin-bottom:40px"><input type="hidden" name="form-name" value="contact"><p hidden><input name="company"></p><input name="name" placeholder="Your name" aria-label="Your name" required style="${field}"><input type="email" name="email" placeholder="Your email" aria-label="Your email" required style="${field}"><textarea name="message" rows="4" placeholder="Your message" aria-label="Your message" required style="${field}"></textarea><button class="btn-primary" style="border:0">Send Message</button></form>`;
 if (!home.includes('<div class="contact-links reveal">')) throw new Error('contact section not found');
 home = home.replace('<div class="contact-links reveal">', () => contactForm + '<div class="contact-links reveal">');
+// Hero: bada animation beech mein, aur stars poore hero pe
+const heroCss = `<style>.hero-photo{top:50%;right:5vw;width:min(46vw,760px);height:min(84vh,760px);pointer-events:none;animation:heroIn 1s .5s forwards}@keyframes heroIn{from{opacity:0;transform:translateY(-46%)}to{opacity:1;transform:translateY(-50%)}}#stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}</style>`;
+const stars = `<script>
+(function () {
+  const hero = document.getElementById('hero'), c = document.createElement('canvas');
+  c.id = 'stars'; c.setAttribute('aria-hidden', 'true'); hero.appendChild(c);
+  const g = c.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let dots = [];
+  function size() {
+    c.width = hero.clientWidth; c.height = hero.clientHeight;
+    dots = Array.from({ length: Math.round(c.width * c.height / 6000) }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, r: Math.random() * 1.3 + 0.3, v: Math.random() * 0.2 + 0.05 }));
+  }
+  function draw() {
+    g.clearRect(0, 0, c.width, c.height);
+    g.fillStyle = 'rgba(0,229,255,0.55)';
+    for (const d of dots) { d.y -= d.v; if (d.y < 0) d.y = c.height; g.fillRect(d.x, d.y, d.r, d.r); }
+    if (!still) requestAnimationFrame(draw);
+  }
+  size(); draw();
+  addEventListener('resize', () => { size(); if (still) draw(); });
+})();
+</script>`;
+home = home.replace('</head>', () => heroCss + '\n</head>').replace('</body>', () => stars + '\n</body>')
+  .replace('camera.position.z = 18;', 'camera.position.z = 14;').replace('scene.add(particles);', '');
+home = home.replace(/<!-- GET IN TOUCH BUTTON -->\s*<div class="reveal"[^>]*>[\s\S]*?<\/button>\s*<\/div>/, '')
+  .replace(/<!-- CONTACT MODAL -->[\s\S]*?(?=<!-- FOOTER -->)/, '')
+  .replace(/\/\/ Modal functions[\s\S]*?(?=<\/script>)/, '');
 write('dist/index.html', home);
 
 if (fs.existsSync('_redirects')) write('dist/_redirects', fs.readFileSync('_redirects', 'utf8').split('\n').filter(l => !l.startsWith('/blog')).join('\n'));
