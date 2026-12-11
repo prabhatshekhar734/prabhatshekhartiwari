@@ -1,5 +1,5 @@
 ---
-{"format":"html","draft":true,"date":"2026-12-11T08:42:07.574Z","thumbnail":"/images/uploads/1796978418344-local-seo-citations-guide.webp","title":"What are local SEO citations and how they boost rankings","category":"Local SEO","url_slug":"local-citation-building","seo_title":"Local SEO Citations: What They Are & How to Use Them","excerpt":"What are local SEO citations? Learn how they work, where to build them, how to audit them and which mistakes hurt your local rankings.","alt":"Local SEO Citations"}
+{"format":"html","draft":false,"date":"2026-12-11T08:42:25.942Z","thumbnail":"/images/uploads/1796978418344-local-seo-citations-guide.webp","title":"What are local SEO citations and how they boost rankings","category":"Local SEO","url_slug":"local-citation-building","seo_title":"Local SEO Citations: What They Are & How to Use Them","excerpt":"What are local SEO citations? Learn how they work, where to build them, how to audit them and which mistakes hurt your local rankings.","alt":"Local SEO Citations"}
 ---
 <div class="key-takeaways-box" style="background: #f3f3f3; border-left: 6px solid #111; padding: 25px; border-radius: 12px; margin: 25px 0;">
 <p style="margin-top: 0; font-size: 24px; font-weight: bold;">📌 <strong style="font-weight: bold;">Quick Summary</strong></p>
