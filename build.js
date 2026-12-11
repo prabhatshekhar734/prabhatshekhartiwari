@@ -96,7 +96,7 @@ const chips = ['All', ...new Set(posts.map(p => p.category).filter(Boolean))].ma
 write('dist/blog/index.html', page(`Blog | ${NAME}`, 'Articles on SEO, GEO and AEO.', '/blog/',
   `<div class="hero"><h1>SEO &amp; AI Search Insights</h1><input id="q" type="search" placeholder="Search articles" aria-label="Search articles"></div><div class="wrap"><div class="chips">${chips}</div><div class="grid">${tiles}</div></div>
 <script>let cat='All';const q=document.getElementById('q'),run=()=>document.querySelectorAll('.card').forEach(c=>c.hidden=!((cat==='All'||c.dataset.cat===cat)&&c.textContent.toLowerCase().includes(q.value.toLowerCase())));q.oninput=run;document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{cat=b.textContent;run()})</script>`));
-write('dist/blog/thanks/index.html', page('Thank you', 'Message received.', '/blog/thanks/', '<div class="hero"><h1>Thank you!</h1><p>Message mil gaya.</p><a href="/blog/">Back to blog</a></div>', '', '<meta name="robots" content="noindex">'));
+write('dist/blog/thanks/index.html', page('Thank you', 'Message received.', '/blog/thanks/', '<div class="hero"><h1>Thank you!</h1><p>Message Recieved.</p><a href="/blog/">Back to blog</a></div>', '', '<meta name="robots" content="noindex">'));
 
 const cards = posts.slice(0, 4).map(p => `<div class="blog-card"><div><div class="blog-date">${day(p.date)} · ${esc(p.category)}</div><h3 class="blog-card-title">${esc(p.title)}</h3><p class="blog-excerpt">${esc(p.excerpt)}</p></div><a href="/blog/${p.slug}/" class="blog-link">Read Article →</a></div>`).join('') || '<p>New articles coming soon.</p>';
 
