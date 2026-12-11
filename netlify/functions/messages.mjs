@@ -5,8 +5,8 @@ const OWNER = 'prabhatshekhar734';
 export default {
   // Har naya form submission yahan save hota hai
   async formSubmitted(event) {
-    const { name = '', email = '', message = '' } = event.data || {};
-    await getStore('messages').setJSON(`${Date.now()}-${crypto.randomUUID()}`, { name, email, message, date: new Date().toISOString() });
+    const { name = '', email = '', message = '', page = '' } = event.data || {};
+    await getStore('messages').setJSON(`${Date.now()}-${crypto.randomUUID()}`, { name, email, message, page, date: new Date().toISOString() });
   },
 
   // Admin panel: sirf repo owner padh ya delete kar sakta hai

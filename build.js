@@ -59,7 +59,7 @@ const mins = h => Math.max(1, Math.round(text(h).split(' ').length / 220));
 
 const popup = `<div id="pop" role="dialog" aria-label="Send a message" hidden style="position:fixed;right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));max-height:80vh;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:18px 20px;z-index:20">
 <button type="button" aria-label="Close" style="float:right;border:0;background:none;font-size:26px;line-height:1;cursor:pointer">×</button><h3 style="margin:0 0 12px">Send a message</h3>
-<form name="contact" method="POST" action="/blog/thanks/" data-netlify="true" netlify-honeypot="company"><input type="hidden" name="form-name" value="contact"><p hidden><input name="company"></p><input name="name" placeholder="Your name" aria-label="Your name" required><input type="email" name="email" placeholder="Your email" aria-label="Your email" required><textarea name="message" rows="3" placeholder="Your message" aria-label="Your message" required></textarea><button>Send Message</button></form></div>
+<form name="contact" method="POST" action="/blog/thanks/" data-netlify="true" netlify-honeypot="company"><input type="hidden" name="form-name" value="contact"><input type="hidden" name="page" value="__PAGE__"><p hidden><input name="company"></p><input name="name" placeholder="Your name" aria-label="Your name" required><input type="email" name="email" placeholder="Your email" aria-label="Your email" required><textarea name="message" rows="3" placeholder="Your message" aria-label="Your message" required></textarea><button>Send Message</button></form></div>
 <script>
 (function () {
   const pop = document.getElementById('pop');
@@ -103,7 +103,7 @@ for (const p of posts) {
 <div class="shot">${p.thumbnail ? `<img src="${esc(p.thumbnail)}" alt="${esc(p.alt || p.title)}">` : ''}<div class="share"><a href="https://twitter.com/intent/tweet?url=${url}" aria-label="Share on X">X</a><a href="https://www.facebook.com/sharer.php?u=${url}" aria-label="Share on Facebook">f</a><a href="https://wa.me/?text=${url}" aria-label="Share on WhatsApp">WA</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${url}" aria-label="Share on LinkedIn">in</a></div></div></div></div>
 <div class="wrap cols"><aside>${list ? `<div class="box toc"><h3>Table of Contents</h3><ol>${list}</ol></div>` : ''}</aside><article>${html}</article></div>
 ${more ? `<div class="wrap"><h2>Explore more blogs</h2><div class="grid">${more}</div></div>` : ''}
-${popup}`,
+${popup.replace('__PAGE__', path)}`,
     p.thumbnail, `<script type="application/ld+json">${ld}</script>`));
 }
 
@@ -139,7 +139,7 @@ if (src && start.test(home) && end.test(home)) {
 home = home.replace(/\s*<a href="tel:[^"]*"[^>]*>[\s\S]*?<\/a>/g, '');
 // Homepage contact section mein form
 const field = 'width:100%;margin-bottom:12px;padding:14px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font:inherit';
-const contactForm = `<form name="contact" method="POST" action="/blog/thanks/" data-netlify="true" netlify-honeypot="company" style="margin-bottom:40px"><input type="hidden" name="form-name" value="contact"><p hidden><input name="company"></p><input name="name" placeholder="Your name" aria-label="Your name" required style="${field}"><input type="email" name="email" placeholder="Your email" aria-label="Your email" required style="${field}"><textarea name="message" rows="4" placeholder="Your message" aria-label="Your message" required style="${field}"></textarea><button class="btn-primary" style="border:0">Send Message</button></form>`;
+const contactForm = `<form name="contact" method="POST" action="/blog/thanks/" data-netlify="true" netlify-honeypot="company" style="margin-bottom:40px"><input type="hidden" name="form-name" value="contact"><input type="hidden" name="page" value="/"><p hidden><input name="company"></p><input name="name" placeholder="Your name" aria-label="Your name" required style="${field}"><input type="email" name="email" placeholder="Your email" aria-label="Your email" required style="${field}"><textarea name="message" rows="4" placeholder="Your message" aria-label="Your message" required style="${field}"></textarea><button class="btn-primary" style="border:0">Send Message</button></form>`;
 if (!home.includes('<div class="contact-links reveal">')) throw new Error('contact section not found');
 home = home.replace('<div class="contact-links reveal">', () => contactForm + '<div class="contact-links reveal">');
 // Hero: bada animation beech mein, aur stars poore hero pe
