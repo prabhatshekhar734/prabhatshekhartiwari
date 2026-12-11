@@ -4,7 +4,10 @@ const { marked } = require('marked');
 
 const SITE = 'https://prabhatshekhar.netlify.app';
 const NAME = 'Prabhat Shekhar';
-const DESC = 'Prabhat Shekhar is an SEO and AI search visibility specialist working on technical SEO, GEO and AEO.';
+const HOME_TITLE = 'Hire an AI Search Visibility Expert for SEO, AEO & GEO';
+// Google Fonts bina render block kiye
+const asyncFont = href => `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${href}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="${href}"></noscript>`;
+const DESC = 'Hire an AI search visibility expert for SEO, AEO, and GEO to strengthen organic rankings, entity clarity, and citations across search and AI platforms.';
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const slugify = s => String(s).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
 const write = (file, text) => { fs.mkdirSync(require('path').dirname(file), { recursive: true }); fs.writeFileSync(file, text); };
@@ -46,7 +49,7 @@ const page = (title, desc, path, body, image, extra = '') => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 ${meta(title, desc, SITE + path, image)}${extra}
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700&display=swap" rel="stylesheet">
+${asyncFont('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700&display=swap')}
 <style>${CSS}</style>
 </head><body><header class="top nav2"><a href="/">${NAME}</a><nav><a href="/">Home</a><a href="/blog/">Blog</a></nav></header>${body}<footer>© ${new Date().getFullYear()} ${NAME} · SEO &amp; AI Search Visibility Specialist</footer></body></html>`;
 
@@ -96,7 +99,7 @@ const chips = ['All', ...new Set(posts.map(p => p.category).filter(Boolean))].ma
 write('dist/blog/index.html', page(`Blog | ${NAME}`, 'Articles on SEO, GEO and AEO.', '/blog/',
   `<div class="hero"><h1>SEO &amp; AI Search Insights</h1><input id="q" type="search" placeholder="Search articles" aria-label="Search articles"></div><div class="wrap"><div class="chips">${chips}</div><div class="grid">${tiles}</div></div>
 <script>let cat='All';const q=document.getElementById('q'),run=()=>document.querySelectorAll('.card').forEach(c=>c.hidden=!((cat==='All'||c.dataset.cat===cat)&&c.textContent.toLowerCase().includes(q.value.toLowerCase())));q.oninput=run;document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{cat=b.textContent;run()})</script>`));
-write('dist/blog/thanks/index.html', page('Thank you', 'Message received.', '/blog/thanks/', '<div class="hero"><h1>Thank you!</h1><p>Message Recieved.</p><a href="/blog/">Back to blog</a></div>', '', '<meta name="robots" content="noindex">'));
+write('dist/blog/thanks/index.html', page('Thank you', 'Message received.', '/blog/thanks/', '<div class="hero"><h1>Thank you!</h1><p>Message mil gaya.</p><a href="/blog/">Back to blog</a></div>', '', '<meta name="robots" content="noindex">'));
 
 const cards = posts.slice(0, 4).map(p => `<div class="blog-card"><div><div class="blog-date">${day(p.date)} · ${esc(p.category)}</div><h3 class="blog-card-title">${esc(p.title)}</h3><p class="blog-excerpt">${esc(p.excerpt)}</p></div><a href="/blog/${p.slug}/" class="blog-link">Read Article →</a></div>`).join('') || '<p>New articles coming soon.</p>';
 
@@ -104,7 +107,23 @@ let home = fs.readFileSync('index.html', 'utf8');
 const grid = /<div class="blog-grid">[\s\S]*?(?=\s*<\/section>)/;
 if (!grid.test(home)) throw new Error('blog-grid not found in index.html');
 home = home.replace(grid, () => `<div class="blog-grid">${cards}</div>`);
-if (!home.includes('rel="canonical"')) home = home.replace('</head>', () => meta(`${NAME} — SEO & AI Search Visibility Specialist`, DESC, SITE + '/') + '\n</head>');
+// Home page: meta title/description, speed aur contrast
+home = home.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(HOME_TITLE)}</title>`)
+  .replace(/<meta name="description"[^>]*>\s*/g, '').replace(/<link rel="canonical"[^>]*>\s*/g, '').replace(/<meta property="og:[^>]*>\s*/g, '')
+  .replace('</head>', () => meta(HOME_TITLE, DESC, SITE + '/') + '\n</head>')
+  .replace(/<link href="(https:\/\/fonts\.googleapis\.com[^"]+)" rel="stylesheet">/, (_, href) => asyncFont(href))
+  .replace(/--muted:\s*#6b6b88/, '--muted: #a3a3bd');
+const three = /<script src="(https:\/\/cdnjs[^"]+three\.min\.js)"><\/script>/;
+const start = /\/\/ Hero animated visual[^\n]*\n\s*\(function\(\) \{/;
+const end = /\}\)\(\);(\s*\/\/ Modal functions)/;
+const src = (home.match(three) || [])[1];
+if (src && start.test(home) && end.test(home)) {
+  // three.js sirf desktop pe, page load hone ke baad
+  home = home.replace(three, '').replace(start, 'function initHero() {')
+    .replace(end, (_, next) => `}\n  if (matchMedia('(min-width: 901px)').matches) addEventListener('load', () => { const s = document.createElement('script'); s.src = '${src}'; s.onload = initHero; document.head.appendChild(s); });${next}`);
+}
+// Contact section se phone number hatao
+home = home.replace(/\s*<a href="tel:[^"]*"[^>]*>[\s\S]*?<\/a>/g, '');
 write('dist/index.html', home);
 
 if (fs.existsSync('_redirects')) write('dist/_redirects', fs.readFileSync('_redirects', 'utf8').split('\n').filter(l => !l.startsWith('/blog')).join('\n'));
