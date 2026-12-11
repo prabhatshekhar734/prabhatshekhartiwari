@@ -34,7 +34,7 @@ const page = (title, desc, path, body, image, extra = '') => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 ${meta(title, desc, SITE + path, image)}${extra}
-<style>body{background:#0a0a0f;color:#e8e8f0;font:18px/1.7 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:24px;overflow-wrap:break-word}a{color:#00e5ff}img{max-width:100%;height:auto}pre,table{display:block;overflow-x:auto}h1{line-height:1.2}</style>
+<style>body{background:#0a0a0f;color:#e8e8f0;font:18px/1.7 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:24px;overflow-wrap:break-word}a{color:#00e5ff}img{max-width:100%;height:auto}pre,table{display:block;overflow-x:auto}h1{line-height:1.2}blockquote{border-left:4px solid #00e5ff;margin:24px 0;padding:4px 18px;background:#12121a}table{border-collapse:collapse}th,td{border:1px solid #3a3a4a;padding:8px 12px;text-align:left}figure{margin:28px 0}figcaption{font-size:14px;color:#9a9ab0}</style>
 </head><body><nav><a href="/">Home</a> · <a href="/blog/">Blog</a></nav><main>${body}</main></body></html>`;
 
 const day = d => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
@@ -44,7 +44,7 @@ for (const p of posts) {
   const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, datePublished: p.date.toISOString(), author: { '@type': 'Person', name: NAME, url: SITE }, mainEntityOfPage: SITE + path }).replace(/</g, '\\u003c');
   const img = p.thumbnail ? `<img src="${esc(p.thumbnail)}" alt="${esc(p.alt || p.title)}">` : '';
   write(`dist${path}index.html`, page(p.seo_title || p.title, p.excerpt, path,
-    `<article><h1>${esc(p.title)}</h1><p>${day(p.date)} · ${esc(p.category)}</p>${img}${marked.parse(p.content)}</article>`,
+    `<article><h1>${esc(p.title)}</h1><p>${day(p.date)} · ${esc(p.category)}</p>${img}${p.format === "html" ? p.content : marked.parse(p.content)}</article>`,
     p.thumbnail, `<script type="application/ld+json">${ld}</script>`));
 }
 
