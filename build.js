@@ -56,7 +56,6 @@ ${asyncFont('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400
 const day = d => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
 const text = h => h.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 const mins = h => Math.max(1, Math.round(text(h).split(' ').length / 220));
-const form = `<div class="box"><h3>Get in touch</h3><form name="contact" method="POST" action="/blog/thanks/" data-netlify="true" netlify-honeypot="company"><input type="hidden" name="form-name" value="contact"><p hidden><input name="company"></p><input name="name" placeholder="Full name" aria-label="Full name" required><input type="email" name="email" placeholder="Email" aria-label="Email" required><input type="tel" name="phone" placeholder="Phone (optional)" aria-label="Phone"><textarea name="message" rows="3" placeholder="Your message" aria-label="Message" required></textarea><button>Send</button></form></div>`;
 
 for (const p of posts) {
   const path = `/blog/${p.slug}/`;
@@ -79,18 +78,15 @@ for (const p of posts) {
     head + rest.replace(/<h([34])[^>]*>([\s\S]*?)<\/h\1>([\s\S]*?)(?=<h[34]|$)/g, (m, l, q, ans) => `<details><summary>${text(q)}</summary>${ans}</details>`));
   // Beech mein CTA banner
   const h2s = [...html.matchAll(/<h2[\s>]/g)];
-  if (h2s.length > 2) { const at = h2s[Math.floor(h2s.length / 2)].index; html = html.slice(0, at) + '<div class="cta"><h3>Want better search and AI visibility?</h3><p>Tell me about your website and goals.</p><a href="#contact">Talk to me</a></div>' + html.slice(at); }
+  if (h2s.length > 2) { const at = h2s[Math.floor(h2s.length / 2)].index; html = html.slice(0, at) + '<div class="cta"><h3>Want better search and AI visibility?</h3><p>Tell me about your website and goals.</p><a href="/contact">Talk to me</a></div>' + html.slice(at); }
   const url = encodeURIComponent(SITE + path);
   const list = toc.map(t => `<li>${t.a}${t.sub.length ? `<ul>${t.sub.join('')}</ul>` : ''}</li>`).join('');
   const more = posts.filter(o => o !== p).slice(0, 3).map(o => `<div class="card">${o.thumbnail ? `<img src="${esc(o.thumbnail)}" alt="${esc(o.alt || o.title)}">` : ''}<div><span class="meta">${esc(o.category)} · ${day(o.date)}</span><h2><a href="/blog/${o.slug}/">${esc(o.title)}</a></h2></div></div>`).join('');
   write(`dist${path}index.html`, page(p.seo_title || p.title, p.excerpt, path,
     `<div class="hh"><div class="two"><div><div class="meta"><a href="/">Home</a> / <a href="/blog/">Blogs</a></div><span class="pill">${esc(p.category)}</span><h1>${esc(p.title)}</h1><div class="meta">by <b>${NAME}</b> · ${day(p.date)} · ${p.mins} min read</div></div>
 <div class="shot">${p.thumbnail ? `<img src="${esc(p.thumbnail)}" alt="${esc(p.alt || p.title)}">` : ''}<div class="share"><a href="https://twitter.com/intent/tweet?url=${url}" aria-label="Share on X">X</a><a href="https://www.facebook.com/sharer.php?u=${url}" aria-label="Share on Facebook">f</a><a href="https://wa.me/?text=${url}" aria-label="Share on WhatsApp">WA</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${url}" aria-label="Share on LinkedIn">in</a></div></div></div></div>
-<div class="wrap cols"><aside>${list ? `<div class="box toc"><h3>Table of Contents</h3><ol>${list}</ol></div>` : ''}${form}</aside><article><p><b>Summarize with:</b> <a class="sum" href="https://claude.ai/new?q=${encodeURIComponent('Summarize this article: ' + SITE + path)}" rel="nofollow">Claude AI</a></p>${html}
-<div class="author"><div class="ava">PS</div><div><div class="meta">AUTHOR</div><h3>${NAME}</h3><p>SEO &amp; AI Search Visibility Specialist based in Bhopal, India, working on technical SEO, GEO and AEO.</p></div></div></article></div>
-${more ? `<div class="wrap"><h2>Explore more blogs</h2><div class="grid">${more}</div></div>` : ''}
-<div class="wrap"><form name="newsletter" method="POST" action="/blog/thanks/" data-netlify="true"><input type="hidden" name="form-name" value="newsletter"><h3>Get the latest insights in your inbox</h3><input type="email" name="email" placeholder="Your email" aria-label="Your email" required> <button>Subscribe</button></form></div>
-<div class="help" id="contact"><div class="two"><div><h2>We are here to help you</h2><p>Have a question or a project in mind? Drop a message.</p></div>${form}</div></div>`,
+<div class="wrap cols"><aside>${list ? `<div class="box toc"><h3>Table of Contents</h3><ol>${list}</ol></div>` : ''}</aside><article>${html}</article></div>
+${more ? `<div class="wrap"><h2>Explore more blogs</h2><div class="grid">${more}</div></div>` : ''}`,
     p.thumbnail, `<script type="application/ld+json">${ld}</script>`));
 }
 
@@ -124,6 +120,11 @@ if (src && start.test(home) && end.test(home)) {
 }
 // Contact section se phone number hatao
 home = home.replace(/\s*<a href="tel:[^"]*"[^>]*>[\s\S]*?<\/a>/g, '');
+// Homepage contact section mein form
+const field = 'width:100%;margin-bottom:12px;padding:14px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font:inherit';
+const contactForm = `<form name="contact" method="POST" action="/blog/thanks/" data-netlify="true" netlify-honeypot="company" style="margin-bottom:40px"><input type="hidden" name="form-name" value="contact"><p hidden><input name="company"></p><input name="name" placeholder="Your name" aria-label="Your name" required style="${field}"><input type="email" name="email" placeholder="Your email" aria-label="Your email" required style="${field}"><textarea name="message" rows="4" placeholder="Your message" aria-label="Your message" required style="${field}"></textarea><button class="btn-primary" style="border:0">Send Message</button></form>`;
+if (!home.includes('<div class="contact-links reveal">')) throw new Error('contact section not found');
+home = home.replace('<div class="contact-links reveal">', () => contactForm + '<div class="contact-links reveal">');
 write('dist/index.html', home);
 
 if (fs.existsSync('_redirects')) write('dist/_redirects', fs.readFileSync('_redirects', 'utf8').split('\n').filter(l => !l.startsWith('/blog')).join('\n'));

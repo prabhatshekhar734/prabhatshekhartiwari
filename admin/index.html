@@ -13,7 +13,7 @@ table{width:100%;background:#fff;border-collapse:collapse}td,th{padding:10px;bor
 @media(max-width:800px){.cols{display:block}.right{width:auto}aside{width:90px}}
 </style></head><body>
 <header><b>Blog Admin</b><a href="/blog/" target="_blank">View Blog</a></header>
-<div id="app"><aside><button onclick="list()">All Posts</button><button onclick="edit()">Add New</button></aside><main id="main"><button class="btn" onclick="login()">Login with GitHub</button></main></div>
+<div id="app"><aside><button onclick="list()">All Posts</button><button onclick="edit()">Add New</button><button onclick="messages()">Messages</button></aside><main id="main"><button class="btn" onclick="login()">Login with GitHub</button></main></div>
 <script src="https://cdn.jsdelivr.net/npm/tinymce@7.9.1/tinymce.min.js"></script>
 <script>
 const REPO='prabhatshekhar734/prabhatshekhartiwari', RAW=`https://raw.githubusercontent.com/${REPO}/main/images/uploads/`;
@@ -93,6 +93,21 @@ async function save(draft){
     const r=await api(path,'PUT',{message:'Blog: '+data.title+skip,content:b64(new TextEncoder().encode(text)),sha:current.sha});
     Object.assign(current,data,{path,sha:r.content.sha});
     alert(draft?'Draft saved':'Published. 1-2 minute mein live hoga.');list();
+  }catch(e){fail(e)}
+}
+async function messages(){
+  if(!token)return;
+  tinymce.remove();main.innerHTML='Loading…';
+  try{
+    const r=await fetch('/api/messages',{headers:{Authorization:'Bearer '+token}});
+    if(!r.ok)throw new Error('Messages load nahi hue ('+r.status+')');
+    const items=await r.json();
+    main.innerHTML='<h2>Messages ('+items.length+')</h2><table><tr><th>Date</th><th>Name</th><th>Email</th><th>Message</th><th></th></tr>'+items.map(m=>`<tr><td>${esc(new Date(m.date).toLocaleString('en-IN'))}</td><td>${esc(m.name)}</td><td><a href="mailto:${esc(m.email)}">${esc(m.email)}</a></td><td>${esc(m.message)}</td><td><button class="btn alt" data-id="${esc(m.id)}">Delete</button></td></tr>`).join('')+'</table>';
+    main.querySelectorAll('[data-id]').forEach(b=>b.onclick=async()=>{
+      if(!confirm('Message delete karna hai?'))return;
+      const d=await fetch('/api/messages?id='+encodeURIComponent(b.dataset.id),{method:'DELETE',headers:{Authorization:'Bearer '+token}});
+      d.ok?messages():alert('Delete nahi hua');
+    });
   }catch(e){fail(e)}
 }
 async function del(){
